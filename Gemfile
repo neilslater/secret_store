@@ -12,7 +12,7 @@ gem 'irb'
 gem 'rake', '>=11.2.2'
 gem 'rspec', '>=3.5.0'
 gem 'simplecov', require: false
-gem 'sqlite3', '>=1.3.11'
+gem 'sqlite3', '>=2.10.2'
 gem 'thor', '>=0.19.1'
 gem 'yard', '>=0.8.7.6'
 
