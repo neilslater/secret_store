@@ -109,6 +109,33 @@ label. Use `export_secrets 'backup.yml'` to export explicitly, or `export_secret
 the caller's working directory. The console wrapper must remain in the checkout beside its
 `Gemfile`, `lib/`, and `bin/` directories; a shell alias can invoke it by its full path.
 
+### Personal console helpers
+
+Create `bin/console_helpers.rb` to define your own console methods. This optional file
+is ignored by Git and loaded automatically by both console entry points, relative to
+the console script rather than your working directory. Back it up separately.
+
+Define ordinary top-level methods that call the existing helpers, for example:
+
+```ruby
+def personal_labels
+  all_secret_labels.select { |label| label.start_with?('personal:') }
+end
+```
+
+The file runs after the built-in helpers are available, before the master-password
+prompt. Read secrets inside your methods when called, rather than during file loading.
+Top-level method definitions become private methods on `Object`; choose distinctive
+names to avoid collisions. This is trusted Ruby code with full access to the process.
+Normal IRB startup files and disk history remain disabled.
+
+A missing helper file is fine; syntax and runtime errors stop startup visibly. To
+bypass the file while fixing it, run `SECRET_STORE_SKIP_HELPERS=1 ./console` (with an
+optional database filename as usual). Console tests skip personal helpers and test
+the loader using isolated synthetic files. To reload edits in an existing session,
+use `load '/absolute/path/to/secret_store/bin/console_helpers.rb'`; restarting also
+removes methods deleted from the file.
+
 ## License
 
 The project is available as open source under the terms of the [MIT License](http://opensource.org/licenses/MIT).

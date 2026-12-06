@@ -30,6 +30,9 @@ class << self
   include SecretStore
 end
 
+helpers_file = File.expand_path('console_helpers.rb', __dir__)
+load helpers_file if ENV['SECRET_STORE_SKIP_HELPERS'] != '1' && File.file?(helpers_file)
+
 secrets_file = ARGV.first || default_secrets_file
 
 puts "Connecting to #{secrets_file}."

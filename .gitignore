@@ -1,4 +1,5 @@
 /.bundle/
+/bin/console_helpers.rb
 /.yardoc
 /_yardoc/
 /coverage/

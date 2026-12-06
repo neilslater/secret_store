@@ -9,7 +9,9 @@ require 'timeout'
 class ConsoleSession
   attr_reader :artifacts
 
-  def initialize
+  def initialize(command: [File.expand_path('../../console', __dir__)], skip_helpers: true)
+    @command = command
+    @skip_helpers = skip_helpers
     @output = +''
     @cursor = 0
   end
@@ -40,13 +42,13 @@ class ConsoleSession
   def environment(argument)
     { 'IRB_USE_AUTOCOMPLETE' => 'false', 'NO_COLOR' => '1', 'TERM' => 'dumb',
       'IRBRC' => path('irbrc'), 'IRB_HISTORY' => path('history'), 'XDG_CONFIG_HOME' => @directory,
+      'SECRET_STORE_SKIP_HELPERS' => @skip_helpers ? '1' : nil,
       'XDG_STATE_HOME' => @directory, 'SECRET_STORE_FILE' => path(argument ? 'wrong.dat' : 'fixture store.dat') }
   end
 
   def launch(steps, argument)
-    executable = File.expand_path('../../console', __dir__)
     args = argument ? ['fixture store.dat'] : []
-    PTY.spawn(environment(argument), executable, *args, chdir: @directory) do |reader, writer, process_id|
+    PTY.spawn(environment(argument), *@command, *args, chdir: @directory) do |reader, writer, process_id|
       interact(reader, writer, process_id, steps)
     ensure
       reap(process_id)
